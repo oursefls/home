@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="osef，上外附中东校校内私人博客，仅对通过审核的成员开放。">
+  <meta name="robots" content="noindex, nofollow">
+  <title>osef · 上外附中东校私人博客</title>
+  <link rel="icon" type="image/png" href="/assets/badge.png">
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/" aria-label="osef 首页">
+        <img class="school-crest" src="/assets/badge.png" alt="上外附中东校校徽" width="42" height="42">
+        <span class="brand-lockup">
+          <span class="brand-name">osef<span class="brand-dot">.</span></span>
+          <span class="brand-meta">上外附中东校 · 校内私人博客</span>
+        </span>
+      </a>
+      <nav class="main-nav" id="mainNav" hidden aria-label="主导航">
+        <a href="#feed">发现</a>
+        <a href="#topics">专题</a>
+        <a href="#about">关于</a>
+      </nav>
+      <div class="header-actions">
+        <label class="search-box" id="searchWrap" hidden aria-label="搜索文章">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+          <input id="searchInput" type="search" placeholder="搜索文章" autocomplete="off">
+        </label>
+        <button class="btn btn-light" id="writeBtn" type="button" hidden>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"></path></svg>
+          <span class="write-label">写文章</span>
+        </button>
+        <button class="btn btn-light" id="socialBtn" type="button" hidden aria-label="消息与好友">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.9-.9L3 20.5l1.4-5.6A8.38 8.38 0 0 1 3.5 11.5 8.5 8.5 0 0 1 12 3a8.38 8.38 0 0 1 9 8.5Z"></path></svg>
+          <span class="msg-label">消息</span>
+          <span class="unread-badge" id="headerUnreadBadge" hidden>0</span>
+        </button>
+        <div class="theme-switch" id="themeSwitch">
+          <button class="icon-button" id="themeBtn" type="button" aria-label="切换皮肤" aria-haspopup="menu" aria-expanded="false" title="切换皮肤">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+          </button>
+          <div class="theme-menu" id="themeMenu" role="menu" hidden>
+            <p class="theme-menu-title">皮肤</p>
+            <button class="theme-option" type="button" data-theme-option="day" role="menuitemradio" aria-checked="true">
+              <span class="theme-dot theme-dot-day"></span><span>日间</span><span class="theme-check">✓</span>
+            </button>
+            <button class="theme-option" type="button" data-theme-option="night" role="menuitemradio" aria-checked="false">
+              <span class="theme-dot theme-dot-night"></span><span>夜间</span><span class="theme-check">✓</span>
+            </button>
+            <button class="theme-option" type="button" data-theme-option="cosmic" role="menuitemradio" aria-checked="false">
+              <span class="theme-dot theme-dot-cosmic"></span><span>宇宙</span><span class="theme-lock" hidden>需管理员授予</span><span class="theme-check">✓</span>
+            </button>
+          </div>
+        </div>
+        <button class="btn btn-primary" id="adminOpenBtn" type="button" hidden>
+          审批 <span class="pending-badge" id="pendingBadge">0</span>
+        </button>
+        <button class="btn btn-primary" id="loginBtn" type="button">登录 <span class="optional-text">/ 申请</span></button>
+        <button class="user-trigger" id="userBtn" type="button" hidden aria-label="打开个人中心"></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="gate" id="gate" hidden>
+      <div class="container gate-inner">
+        <div class="gate-copy">
+          <img class="gate-badge" src="/assets/logo.png" alt="上海外国语大学附属外国语学校东校" width="579" height="93">
+          <p class="eyebrow">SISUFLS EAST CAMPUS · PRIVATE JOURNAL</p>
+          <h1 class="serif">上外附中东校<br><em>校内私人博客</em></h1>
+          <p class="gate-lead">osef 是我们自己的写作与阅读空间。只有通过管理员审核的校内成员，才能看到这里的文字与人。</p>
+          <div class="gate-actions">
+            <button class="btn btn-primary" id="gateLoginBtn" type="button">登录</button>
+            <button class="btn" id="gateRegisterBtn" type="button">申请加入</button>
+          </div>
+          <p class="gate-note">首次使用：提交真实姓名、学号、班级、账号名与密码，等待管理员同意后即可登录。</p>
+        </div>
+        <aside class="gate-side">
+          <div class="gate-card">
+            <p class="gate-card-title">这里有什么</p>
+            <ul class="gate-list">
+              <li><span>01</span>同学的思考、技术笔记与日常</li>
+              <li><span>02</span>只有校内成员可见的私人内容</li>
+              <li><span>03</span>由管理员统一审核的成员名单</li>
+            </ul>
+            <div class="gate-seal">
+              <img src="/assets/badge.png" alt="" width="46" height="46" aria-hidden="true">
+              <div>
+                <strong>仅限校内成员</strong>
+                <span>Members only · 2026</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <div id="appView" hidden>
+      <section class="container hero">
+        <div>
+          <p class="eyebrow" id="heroEyebrow">WELCOME BACK</p>
+          <h1 class="serif" id="heroTitle">让想法，<br><em>彼此照见。</em></h1>
+          <p class="hero-description" id="heroDesc">这里是我们自己的文字空间。写下所见，也读一读同伴的思考。</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#feed">开始阅读
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>
+            </a>
+            <button class="btn" id="heroWriteBtn" type="button">写一篇文章</button>
+          </div>
+        </div>
+        <aside class="hero-note">
+          <span class="issue">SISUFLS EAST CAMPUS · VOL. 01</span>
+          <blockquote class="serif">“写作是思考<br>留下的痕迹。”</blockquote>
+          <p>OSEF EDITOR'S NOTE</p>
+        </aside>
+      </section>
+
+      <section class="container stats" aria-label="博客统计">
+        <div class="stat"><strong id="memberCount">0</strong><span>在册成员</span></div>
+        <div class="stat"><strong id="postCount">0</strong><span>公开文章</span></div>
+        <div class="stat"><strong id="readCount">0</strong><span>累计阅读</span></div>
+      </section>
+
+      <section class="container featured" id="featuredSection" hidden aria-label="编辑精选"></section>
+
+      <div class="container content-layout">
+        <section id="feed">
+          <div class="section-heading">
+            <h2>最新发布</h2>
+            <span id="resultCount">0 篇文章</span>
+          </div>
+          <div class="filters" id="filters" aria-label="文章分类">
+            <button class="filter-btn active" type="button" data-category="全部">全部</button>
+            <button class="filter-btn" type="button" data-category="思考">思考</button>
+            <button class="filter-btn" type="button" data-category="技术">技术</button>
+            <button class="filter-btn" type="button" data-category="设计">设计</button>
+            <button class="filter-btn" type="button" data-category="生活">生活</button>
+          </div>
+          <div class="post-list" id="postList"></div>
+        </section>
+
+        <aside class="sidebar">
+          <section class="side-section" id="about">
+            <p class="eyebrow">About osef</p>
+            <h3 class="about-mark">表达不必喧哗，<br>真诚自有回响。</h3>
+            <p class="about-copy">osef 由上外附中东校的成员共同维护：管理员审核申请，成员分享文字。这里的内容不对外公开。</p>
+          </section>
+          <section class="side-section" id="topics">
+            <h3>分类一览</h3>
+            <div class="topic-list" id="topicList"></div>
+          </section>
+          <section class="join-card">
+            <h3>留下一篇文字</h3>
+            <p>任何一个被认真写下的瞬间，都值得被同伴读到。</p>
+            <button class="btn btn-primary btn-small" id="sideWriteBtn" type="button">开始写作</button>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-main">
+      <div class="footer-brand-col">
+        <div class="footer-brand">
+          <img src="/assets/badge.png" alt="" width="26" height="26" aria-hidden="true">
+          <span>osef<span class="brand-dot">.</span></span>
+        </div>
+        <p>上外附中东校 · 校内私人博客。仅限通过审核的成员阅读与写作，内容不对外公开。</p>
+        <div class="footer-chips">
+          <span>日间</span><span>夜间</span><span>宇宙 · 贡献者</span>
+        </div>
+      </div>
+      <nav class="footer-cols" aria-label="页脚导航">
+        <div class="footer-col">
+          <h4>帮助</h4>
+          <button type="button" data-help="help">使用帮助</button>
+          <button type="button" data-help="markdown">Markdown 教程</button>
+        </div>
+        <div class="footer-col">
+          <h4>关于</h4>
+          <button type="button" data-help="about">关于本站</button>
+          <button type="button" data-help="skins">皮肤与贡献</button>
+        </div>
+      </nav>
+    </div>
+    <div class="container footer-inner">
+      <p>© 2026 osef · 保持好奇，认真表达</p>
+      <p>上外附中东校 · 校内私人博客</p>
+    </div>
+  </footer>
+
+  <div class="modal" id="authModal" hidden role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="modal-panel">
+      <button class="icon-button modal-close" type="button" data-close aria-label="关闭"><svg class="icon" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"></path></svg></button>
+      <div class="modal-heading">
+        <p class="eyebrow">Welcome to osef</p>
+        <h2 id="authTitle">回到你的思想角落</h2>
+        <p>仅限上外附中东校校内成员。</p>
+      </div>
+      <div class="auth-tabs">
+        <button class="auth-tab active" type="button" data-auth-tab="login">账号登录</button>
+        <button class="auth-tab" type="button" data-auth-tab="register">注册申请</button>
+      </div>
+
+      <form id="loginForm" novalidate>
+        <div class="form-group">
+          <label for="loginUsername">账号名</label>
+          <input id="loginUsername" name="username" autocomplete="username" required placeholder="请输入账号名">
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">密码</label>
+          <input id="loginPassword" name="password" type="password" autocomplete="current-password" required placeholder="请输入密码">
+        </div>
+        <p class="form-message" id="loginError" hidden></p>
+        <div class="form-footer"><button class="btn btn-primary btn-block" type="submit" id="loginSubmit">登录 osef</button></div>
+      </form>
+
+      <div id="registerPane" hidden>
+        <form id="registerForm" novalidate>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="realName">真实姓名</label>
+              <input id="realName" name="realName" required maxlength="30" autocomplete="name" placeholder="本人真实姓名">
+            </div>
+            <div class="form-group">
+              <label for="studentId">学号</label>
+              <input id="studentId" name="studentId" required maxlength="30" autocomplete="off" placeholder="本人学号">
+            </div>
+            <div class="form-group full">
+              <label for="classField">班级</label>
+              <input id="classField" name="className" required maxlength="50" placeholder="例如：高二（3）班">
+            </div>
+            <div class="form-group full">
+              <label for="registerUsername">账号名</label>
+              <input id="registerUsername" name="username" required maxlength="20" autocomplete="username" placeholder="3–20 位字母、数字或下划线">
+            </div>
+            <div class="form-group">
+              <label for="registerPassword">设置密码</label>
+              <input id="registerPassword" name="password" type="password" required minlength="8" maxlength="64" autocomplete="new-password" placeholder="至少 8 位">
+            </div>
+            <div class="form-group">
+              <label for="confirmPassword">确认密码</label>
+              <input id="confirmPassword" name="confirmPassword" type="password" required minlength="8" maxlength="64" autocomplete="new-password" placeholder="再次输入密码">
+            </div>
+          </div>
+          <p class="form-hint">密码会以 PBKDF2 加盐哈希保存在服务器数据库中，管理员也无法看到你的原始密码。</p>
+          <p class="form-message" id="registerError" hidden></p>
+          <div class="form-footer"><button class="btn btn-primary btn-block" type="submit" id="registerSubmit">提交注册申请</button></div>
+        </form>
+        <div class="success-box" id="registerSuccess" hidden>
+          <div class="success-icon">✓</div>
+          <h3>申请已送达</h3>
+          <p>账号 <strong id="appliedUsername"></strong> 正在等待管理员审批。<br>通过后即可使用账号名和刚设置的密码登录。</p>
+          <button class="btn btn-primary btn-block" id="goLoginBtn" type="button">返回登录</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="profileModal" hidden role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+    <div class="modal-panel">
+      <button class="icon-button modal-close" type="button" data-close aria-label="关闭"><svg class="icon" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"></path></svg></button>
+      <div class="modal-heading">
+        <p class="eyebrow">My osef</p>
+        <h2 id="profileTitle">个人中心</h2>
+      </div>
+      <div id="profileContent"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="adminModal" hidden role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+    <div class="modal-panel wide">
+      <button class="icon-button modal-close" type="button" data-close aria-label="关闭"><svg class="icon" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"></path></svg></button>
+      <div class="modal-heading">
+        <p class="eyebrow">Community management</p>
+        <h2 id="adminTitle">社区管理</h2>
+        <p>审核注册申请，查看已获得 UID 的成员。</p>
+      </div>
+      <div class="admin-tabs">
+        <button class="admin-tab active" type="button" data-admin-tab="pending">注册申请 <span class="pending-badge" id="adminPendingBadge">0</span></button>
+        <button class="admin-tab" type="button" data-admin-tab="members">成员名单</button>
+        <button class="admin-tab" type="button" data-admin-tab="history">审批记录</button>
+      </div>
+      <div id="adminContent"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="editorModal" hidden role="dialog" aria-modal="true" aria-labelledby="editorTitle">
+    <div class="modal-panel wide">
+      <button class="icon-button modal-close" type="button" data-close aria-label="关闭"><svg class="icon" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"></path></svg></button>
+      <div class="modal-heading">
+        <p class="eyebrow">Create a story</p>
+        <h2 id="editorTitle">写下值得留下的想法</h2>
+        <p>可以插入图片，图片会随文章一起保存在服务器上。</p>
+      </div>
+      <form id="editorForm" novalidate>
+        <div class="form-group">
+          <label for="postTitle">文章标题</label>
+          <input id="postTitle" name="title" required minlength="4" maxlength="80" placeholder="一个清晰、真诚的标题">
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="postCategory">文章分类</label>
+            <select id="postCategory" name="category">
+              <option>思考</option>
+              <option>技术</option>
+              <option>设计</option>
+              <option>生活</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="postExcerpt">内容摘要</label>
+            <input id="postExcerpt" name="excerpt" required minlength="10" maxlength="160" placeholder="用一句话介绍这篇文章">
+          </div>
+        </div>
+        <div class="form-group editor-body">
+          <div class="editor-label-row">
+            <label for="postContent">正文</label>
+            <div class="editor-tools">
+              <button class="image-tool" type="button" id="pickImageBtn">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="8.5" cy="9.5" r="1.5"></circle><path d="m4 17 5-5 4 4 3-3 4 4"></path></svg>
+                插入图片
+              </button>
+              <span class="editor-tip">图片支持 PNG / JPG / WEBP / GIF，单张不超过 4MB · 正文支持 Markdown</span>
+            </div>
+          </div>
+          <textarea id="postContent" name="content" required minlength="30" placeholder="从这里开始写作……&#10;&#10;插入的图片会以 Markdown 形式出现在正文中，可以调整位置。"></textarea>
+          <div class="image-chips" id="imageChips"></div>
+        </div>
+        <p class="form-message" id="editorError" hidden></p>
+        <div class="form-footer"><button class="btn btn-primary btn-block" type="submit" id="publishBtn">发布文章</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="articleModal" hidden role="dialog" aria-modal="true" aria-labelledby="articleTitle">
+    <article class="modal-panel article-panel">
+      <button class="icon-button modal-close" type="button" data-close aria-label="关闭"><svg class="icon" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"></path></svg></button>
+      <div id="articleContent"></div>
+    </article>
+  </div>
+
+  <div class="modal" id="confirmModal" hidden role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-panel">
+      <div class="modal-heading">
+        <p class="eyebrow">Please confirm</p>
+        <h2 id="confirmTitle">确认操作</h2>
+        <p id="confirmText"></p>
+      </div>
+      <div class="confirm-actions">
+        <button class="btn" type="button" data-close>取消</button>
+        <button class="btn btn-danger" id="confirmActionBtn" type="button">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="socialModal" hidden role="dialog" aria-modal="true" aria-labelledby="socialTitle">
+    <div class="modal-panel social-panel">
+      <button class="icon-button modal-close" type="button" data-close aria-label="关闭"><svg class="icon" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"></path></svg></button>
+      <div class="modal-heading">
+        <p class="eyebrow">Messages & friends</p>
+        <h2 id="socialTitle">消息与好友</h2>
+        <p>和通过审核的校内成员互相加好友、发私信；不想被打扰可以拉黑对方。</p>
+      </div>
+      <div class="social-tabs" id="socialTabs" role="tablist">
+        <button class="social-tab active" type="button" data-social-tab="messages" role="tab">消息 <span class="unread-badge" id="msgTabBadge" hidden>0</span></button>
+        <button class="social-tab" type="button" data-social-tab="friends" role="tab">好友</button>
+        <button class="social-tab" type="button" data-social-tab="requests" role="tab">申请 <span class="req-badge" id="reqTabBadge" hidden>0</span></button>
+        <button class="social-tab" type="button" data-social-tab="add" role="tab">添加好友</button>
+        <button class="social-tab" type="button" data-social-tab="blocked" role="tab">黑名单</button>
+      </div>
+      <div id="socialContent" class="social-content"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="helpModal" hidden role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="modal-panel wide help-panel">
+      <button class="icon-button modal-close" type="button" data-close aria-label="关闭"><svg class="icon" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"></path></svg></button>
+      <div class="modal-heading">
+        <p class="eyebrow">Help &amp; about</p>
+        <h2 id="helpTitle">帮助与关于</h2>
+        <p>使用说明、Markdown 教程，以及关于 osef 的一些内容。</p>
+      </div>
+      <div class="admin-tabs help-tabs" role="tablist">
+        <button class="admin-tab active" type="button" data-help-tab="help" role="tab">使用帮助</button>
+        <button class="admin-tab" type="button" data-help-tab="markdown" role="tab">Markdown 教程</button>
+        <button class="admin-tab" type="button" data-help-tab="about" role="tab">关于本站</button>
+      </div>
+
+      <div class="help-content" data-help-pane="help">
+        <h3>第一次使用</h3>
+        <ol>
+          <li>点击右上角「登录 / 申请」，在「注册申请」里填写真实姓名、学号、班级、账号名和密码。</li>
+          <li>提交后等待管理员在「审批」中通过；通过后会分配唯一的成员编号（UID）。</li>
+          <li>用账号名和密码登录，即可阅读文章、写文章并与成员交流。</li>
+        </ol>
+        <h3>常用操作</h3>
+        <ul>
+          <li><strong>写文章</strong>：点「写文章」，填写标题、分类和摘要；正文支持 Markdown。</li>
+          <li><strong>插入图片</strong>：点编辑器里的「插入图片」，图片会以 Markdown 语法加入正文。</li>
+          <li><strong>消息与好友</strong>：右上角「消息」里可以搜索成员、发送好友申请、私聊或拉黑。</li>
+          <li><strong>切换皮肤</strong>：右上角太阳图标中可在日间、夜间之间切换；宇宙皮肤需要管理员授予。</li>
+          <li><strong>注销账号</strong>：个人中心底部可永久注销，已发布文章会保留。</li>
+        </ul>
+        <p class="help-tip">未登录状态下只能看到登录页；文章和图片都必须登录后才能访问。</p>
+      </div>
+
+      <div class="help-content" data-help-pane="markdown" hidden>
+        <p>正文支持常用 Markdown 语法，写完后会直接排版显示。以下符号需要是英文半角输入。</p>
+        <table class="md-table">
+          <thead><tr><th>想要的效果</th><th>这样写</th></tr></thead>
+          <tbody>
+            <tr><td>标题</td><td><code># 一级标题</code>、<code>## 二级标题</code></td></tr>
+            <tr><td>加粗 / 斜体</td><td><code>**加粗**</code>、<code>*斜体*</code></td></tr>
+            <tr><td>行内代码</td><td><code>`code`</code></td></tr>
+            <tr><td>引用</td><td><code>&gt; 一段引用</code></td></tr>
+            <tr><td>无序列表</td><td><code>- 第一项</code></td></tr>
+            <tr><td>有序列表</td><td><code>1. 第一项</code></td></tr>
+            <tr><td>链接</td><td><code>[文字](https://example.com)</code></td></tr>
+            <tr><td>分隔线</td><td><code>---</code></td></tr>
+          </tbody>
+        </table>
+        <h3>代码块</h3>
+        <p>用三个反引号包住多行代码：</p>
+        <pre><code>```python
+def hello(name):
+    print("hi", name)
+```</code></pre>
+        <h3>图片</h3>
+        <p>推荐直接用编辑器里的「插入图片」按钮。它生成的语法是：</p>
+        <pre><code>![图片说明](/uploads/文件名.png)</code></pre>
+        <p class="help-tip">为安全考虑，正文中的链接只支持 http / https 地址；未识别的语法会按普通文字显示。</p>
+      </div>
+
+      <div class="help-content" data-help-pane="about" hidden>
+        <h3>osef 是什么</h3>
+        <p>osef 是上外附中东校的校内私人博客。它只对通过管理员审核的成员开放，用来记录思考、技术笔记与日常，也用来读一读同伴写下的文字。</p>
+        <h3>成员与审核</h3>
+        <p>注册需要真实姓名、学号、班级、账号名和密码。管理员审核通过后会分配形如 <code>OSEF-000001</code> 的唯一编号；初始管理员账号负责社区管理与审批。</p>
+        <h3>隐私</h3>
+        <p>未登录访客看不到任何文章或图片；密码只保存加盐哈希，管理员也无法看到原始密码。好友、拉黑与私信仅在你的账号范围内可见。</p>
+        <h3>皮肤与贡献</h3>
+        <p>所有成员都可以使用日间和夜间皮肤。宇宙皮肤是社区贡献的荣誉标记：持续写作、认真帮助他人或被管理员认可的成员，会由管理员在「社区管理 → 成员名单」中授予，也可以随时撤销。</p>
+        <h3>技术说明</h3>
+        <p>当前版本由 Python 标准库和 SQLite 驱动，图片存放在服务器本地目录，不依赖第三方服务。</p>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="postImageInput" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>
