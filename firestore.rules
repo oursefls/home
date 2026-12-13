@@ -1,0 +1,215 @@
+rules_version = '2';
+
+// ============================================================
+// osef 校内博客 · Firestore 安全规则（与 firebase-api.js 严格对齐）
+//
+// 约定：
+//   - 管理员：admins/{authUid} 存在，或 members/{authUid}.role == 'admin'
+//   - 成员：members/{authUid}.status == 'approved'
+//   - 社交关系（好友/拉黑/私聊）使用「成员编号」OSEF-xxxxxx，不是 Auth UID
+//   - 读权限是隐私边界：非成员读不到任何文章、成员资料或聊天
+//   - 社交写操作要求已审核成员；客户端负责只操作自己的数据
+//
+// 发布：Firebase 控制台 → Firestore Database → Rules → 粘贴 → Publish
+// ============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function memberDoc() {
+      return /databases/$(database)/documents/members/$(request.auth.uid);
+    }
+
+    function isApproved() {
+      return signedIn()
+        && exists(memberDoc())
+        && get(memberDoc()).data.status == 'approved';
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && (
+          exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+          || (exists(memberDoc()) && get(memberDoc()).data.role == 'admin')
+        );
+    }
+
+    // 账号 / 文章 / 日志管理员（任期由客户端自动轮换）
+    function isRole(role) {
+      return signedIn() && exists(memberDoc())
+        && ('adminRole' in get(memberDoc()).data)
+        && get(memberDoc()).data.adminRole == role;
+    }
+
+    function isAnyAdmin() {
+      return isAdmin()
+        || isRole('account') || isRole('article') || isRole('log');
+    }
+
+    function canEnter() {
+      return !exists(memberDoc())
+        || !('canEnter' in get(memberDoc()).data)
+        || get(memberDoc()).data.canEnter == true;
+    }
+
+    function canPost() {
+      return !exists(memberDoc())
+        || !('canPost' in get(memberDoc()).data)
+        || get(memberDoc()).data.canPost == true;
+    }
+
+    function canMessage() {
+      return !exists(memberDoc())
+        || !('canMessage' in get(memberDoc()).data)
+        || get(memberDoc()).data.canMessage == true;
+    }
+
+    // 当前登录者对应的成员编号（OSEF-000002 …）
+    function myUid() {
+      return get(memberDoc()).data.uid;
+    }
+
+    /* ---------------- admins 管理员标记 ---------------- */
+    // 客户端只读（用于显示「社区管理」入口），写入只能在 Firebase 控制台完成
+    match /admins/{adminId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    /* ---------------- applications 注册申请 ---------------- */
+    match /applications/{appId} {
+      // 本人可看自己的申请状态；管理员可看全部
+      allow read: if signedIn() && (request.auth.uid == appId || isAdmin());
+
+      // 注册：文档 id 必须是自己的 Auth UID，只能提交 pending
+      allow create: if signedIn()
+        && request.auth.uid == appId
+        && request.resource.data.status == 'pending'
+        && request.resource.data.authUid == request.auth.uid
+        && request.resource.data.username is string
+        && request.resource.data.username.matches('^[A-Za-z0-9_]{3,20}$')
+        && request.resource.data.usernameLower == request.resource.data.username.lower();
+
+      // 审核结果只允许管理员写入
+      allow update, delete: if isAdmin();
+    }
+
+    /* ---------------- members 成员资料 ---------------- */
+    match /members/{memberId} {
+      // 已审核成员可读取同学资料用于搜索；本人与管理员也可读
+      allow read: if signedIn() && (request.auth.uid == memberId || isApproved() || isAnyAdmin());
+
+      // 建档与系统级修改只允许系统管理员
+      allow create, delete: if isAdmin();
+
+      allow update: if isAdmin()
+        // 本人每年一次的名牌编辑
+        || (request.auth.uid == memberId
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nameplate']))
+        // 账号管理员只能封禁/恢复普通成员的私聊、发文、进入主站权限
+        || (isRole('account')
+            && (!('role' in resource.data) || resource.data.role != 'admin')
+            && (!('adminRole' in resource.data) || resource.data.adminRole == null)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['canPost', 'canMessage', 'canEnter']));
+    }
+
+    /* ---------------- posts 文章 ---------------- */
+    match /posts/{postId} {
+      allow read: if isApproved() && canEnter();
+
+      // authorUid 存成员编号（OSEF-xxxxxx）
+      allow create: if isApproved() && canEnter() && canPost()
+        && request.resource.data.authorUid == myUid()
+        && request.resource.data.reads == 0
+        && request.resource.data.title is string
+        && request.resource.data.content is string;
+
+      // 阅读数 +1、文章管理员标记审核、系统管理员维护
+      allow update: if (isApproved() && canEnter()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reads'])
+          && request.resource.data.reads == resource.data.reads + 1)
+        || (isRole('article')
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reviewed', 'reviewedAt', 'reviewedBy']))
+        || isAdmin();
+
+      allow delete: if isAdmin() || isRole('article');
+    }
+
+    /* ---------------- friendships 好友关系 ---------------- */
+    match /friendships/{pairId} {
+      allow read: if isApproved()
+        && (resource.data.userUid == myUid() || resource.data.friendUid == myUid());
+
+      // 客户端只会写自己参与的关系；已审核成员写入
+      allow create, update, delete: if isApproved();
+    }
+
+    /* ---------------- friendRequests 好友申请 ---------------- */
+    match /friendRequests/{requestId} {
+      allow read: if isApproved()
+        && (resource.data.fromUid == myUid() || resource.data.toUid == myUid());
+
+      allow create, update, delete: if isApproved();
+    }
+
+    /* ---------------- blocks 拉黑 ---------------- */
+    match /blocks/{blockId} {
+      allow read: if isApproved()
+        && (resource.data.blockedBy == myUid() || resource.data.blockedUid == myUid());
+
+      allow create, update, delete: if isApproved();
+    }
+
+    /* ---------------- chats 私聊会话与消息 ---------------- */
+    match /chats/{chatId} {
+      allow read: if isApproved() && myUid() in resource.data.members;
+      allow create, update: if isApproved();
+
+      match /messages/{messageId} {
+        function chatMembers() {
+          return get(/databases/$(database)/documents/chats/$(chatId)).data.members;
+        }
+
+        allow read: if isApproved() && myUid() in chatMembers();
+
+        // 只能以自己身份发言
+        allow create: if isApproved() && canMessage()
+          && myUid() in chatMembers()
+          && request.resource.data.fromUid == myUid()
+          && request.resource.data.content is string
+          && request.resource.data.content.size() > 0
+          && request.resource.data.content.size() <= 2000;
+
+        allow update, delete: if false;
+      }
+    }
+
+    /* ---------------- logs 公开日志 ---------------- */
+    match /logs/{logId} {
+      // 重要操作与管理员轮换对所有成员公示
+      allow read: if isApproved();
+      // 只有管理员职位可以写入操作日志，避免普通成员伪造公示
+      allow create: if isAnyAdmin()
+        && request.resource.data.actorUid == myUid();
+      // 只有系统管理员与日志管理员可以清理
+      allow delete: if isAdmin() || isRole('log');
+      allow update: if false;
+    }
+
+    /* ---------------- meta 计数器与轮换时间 ---------------- */
+    match /meta/{metaId} {
+      allow read: if isApproved() || isAdmin();
+      // 公告只有系统管理员可写；日志统计允许日志管理员更新
+      allow write: if isAdmin() || (metaId == 'logStats' && isRole('log'));
+    }
+
+    /* ---------------- 兜底：默认拒绝 ---------------- */
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
